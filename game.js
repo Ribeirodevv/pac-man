@@ -17,6 +17,7 @@ const ctx = canvas.getContext('2d');                       // contexto de desenh
 const scoreEl = document.getElementById('score');          // elemento de pontuação
 const livesEl = document.getElementById('lives');          // elemento de vidas
 const msgEl = document.getElementById('msg');              // elemento de mensagens
+const pauseButton = document.getElementById('pause-button'); // controle de pausa por toque
 
 // ------------------------------------------------------------------
 // CONSTANTES DO LABIRINTO
@@ -71,6 +72,9 @@ const MAP = [
   [1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1],
   [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
 ];
+
+// Cópia imutável do mapa original para restaurar pílulas a cada fase.
+const INITIAL_MAP = MAP.map(row => row.slice());
 
 // Constantes dos tipos de célula do mapa
 const WALL = 1;
@@ -165,19 +169,27 @@ function createGhost(def) {
 // ------------------------------------------------------------------
 // REINICIA O JOGO (pontuação, vidas, posições)
 // ------------------------------------------------------------------
-function reset() {
+function reset(isNewGame = true) {
+  // Restaura todas as células, inclusive as pílulas consumidas na fase anterior.
+  MAP.forEach((row, index) => {
+    row.splice(0, row.length, ...INITIAL_MAP[index]);
+  });
+
+  if (isNewGame) {
+    score = 0;
+    lives = 3;
+    level = 1;
+  }
+
   pacman = createPacman();
   ghosts = GHOST_DEFS.map(createGhost);
-  score = 0;
-  scoreEl.textContent = '0';
-  lives = 3;
-  level = 1;
   state = 'playing';
   pause = false;
+  syncPauseButton();
   pendingDir = null;
   frightenedTimer = 0;
   modeTimer = 0;
-  pelletCount = 0;
+  pelletCount = countPellets();
 
   // Blinky começa já na trilha (disperse), os demais esperam na casa
   ghosts[0].mode = 'scatter';
@@ -518,13 +530,42 @@ document.addEventListener('keydown', (e) => {
     }
   } else if (e.key === ' ') {
     e.preventDefault();                 // barra de espaço pausa
-    if (state === 'playing') pause = !pause;
+    if (state === 'playing') {
+      pause = !pause;
+      syncPauseButton();
+    }
   } else if (e.key === 'Enter') {       // Enter reinicia após fim de jogo
-    if (state === 'gameover' || state === 'win') {
+    if (state === 'gameover') {
       reset();
+    } else if (state === 'win') {
+      // Avança a fase sem apagar a pontuação nem restaurar as vidas.
+      reset(false);
     }
   }
 });
+
+// Sincroniza o botão visual com o estado interno da pausa.
+function syncPauseButton() {
+  if (!pauseButton) return;
+  pauseButton.textContent = pause ? 'Continuar' : 'Pausar';
+  pauseButton.setAttribute('aria-pressed', String(pause));
+}
+
+// Controles por toque: os botões apenas registram a próxima direção.
+document.querySelectorAll('[data-dir]').forEach(button => {
+  button.addEventListener('click', () => {
+    if (state === 'playing') pendingDir = button.dataset.dir;
+  });
+});
+
+if (pauseButton) {
+  pauseButton.addEventListener('click', () => {
+    if (state === 'playing') {
+      pause = !pause;
+      syncPauseButton();
+    }
+  });
+}
 
 // ------------------------------------------------------------------
 // COLISÕES E COLETA
@@ -845,13 +886,16 @@ function gameLoop() {
 
 // Conta quantas pílulas existem no mapa (para saber quando a fase acaba)
 function countPellets() {
-  for (let y = 0; y < ROWS; y++)
-    for (let x = 0; x < COLS; x++)
-      if (MAP[y][x] === DOT || MAP[y][x] === PELLET) pelletCount++;
+  let remaining = 0;
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      if (MAP[y][x] === DOT || MAP[y][x] === PELLET) remaining++;
+    }
+  }
+  return remaining;
 }
 
 // Inicia o jogo
-reset();             // cria Pac-Man, fantasmas e reseta pontuação
-countPellets();      // conta as pílulas
+reset();             // cria Pac-Man, fantasmas e prepara as pílulas da fase
 initModeSchedule();  // inicia o cronograma dispersar/perseguir
 gameLoop();          // começa o loop do jogo

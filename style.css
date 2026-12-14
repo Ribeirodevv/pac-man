@@ -1,47 +1,139 @@
 /* =====================================================
-   PAC-MAN - Estilos (style.css)
-   Define a aparência do layout da página do jogo.
+   PAC-MAN - Estilos responsivos
    ===================================================== */
 
-/* Remove margens, preenchimentos e aplica dimensionamento consistente */
-* { margin: 0; padding: 0; box-sizing: border-box; }
-
-/* Corpo da página: fundo preto, textos claros, conteúdo centralizado */
-body {
-  background: #000;                       /* fundo preto (tela clássica) */
-  color: #fff;                            /* texto branco */
-  font-family: 'Courier New', monospace;  /* fonte retrô */
-  display: flex;                          /* layout flexbox vertical */
-  flex-direction: column;
-  align-items: center;                    /* centraliza horizontalmente */
-  justify-content: center;                /* centraliza verticalmente */
-  min-height: 100vh;                      /* ocupa a altura da tela */
-  user-select: none;                      /* impede seleção de texto */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-/* HUD (cabeçalho): pontuação à esquerda, vidas à direita */
+:root {
+  color-scheme: dark;
+  font-family: "Courier New", monospace;
+  background: #050509;
+  color: #fff;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at top, rgba(33, 33, 222, 0.16), transparent 55%),
+    #050509;
+  user-select: none;
+}
+
 #hud {
   display: flex;
-  justify-content: space-between;         /* separa os dois lados */
-  width: 560px;                           /* mesma largura do canvas */
-  padding: 10px 0;
-  font-size: 20px;
-  font-weight: bold;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: min(560px, 100%);
+  padding: 10px 2px;
+  font-size: clamp(14px, 3vw, 20px);
+  font-weight: 700;
 }
 
-/* Ícones das vidas ficam amarelos (como o Pac-Man) */
 #hud .lives { color: #ff0; }
-
-/* Valor da pontuação em ciano para diferenciar */
 #score { color: #0ff; }
 
-/* Mensagem de ajuda abaixo do jogo */
-#msg {
-  margin-top: 10px;
-  font-size: 18px;
-  color: #ff0;
-  min-height: 24px;                       /* reserva espaço fixo */
+#game {
+  display: block;
+  width: min(560px, calc(100vw - 32px));
+  height: auto;
+  aspect-ratio: 28 / 31;
+  border: 2px solid #3434ff;
+  border-radius: 4px;
+  background: #000;
+  box-shadow: 0 0 24px rgba(33, 33, 222, 0.22);
+  image-rendering: pixelated;
 }
 
-/* Canvas do jogo: borda azul (estilo labirinto clássico) */
-canvas { border: 2px solid #2121de; background: #000; }
+#msg {
+  width: min(560px, 100%);
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  color: #ffeb3b;
+  font-size: clamp(12px, 2.6vw, 17px);
+  text-align: center;
+  line-height: 1.4;
+}
+
+#touch-controls {
+  display: none;
+  width: min(320px, 100%);
+  gap: 8px;
+  justify-items: center;
+  padding: 8px 0 4px;
+}
+
+#touch-controls button {
+  min-width: 56px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid #4545ff;
+  border-radius: 8px;
+  background: #11113b;
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+#touch-controls button:active {
+  background: #2929a8;
+  transform: scale(0.97);
+}
+
+#touch-controls button:focus-visible {
+  outline: 3px solid #ffeb3b;
+  outline-offset: 3px;
+}
+
+.horizontal-controls {
+  display: flex;
+  gap: 10px;
+}
+
+#pause-button {
+  min-width: 120px;
+  margin-top: 4px;
+  font-size: 14px !important;
+}
+
+@media (pointer: coarse), (max-width: 700px) {
+  body {
+    justify-content: flex-start;
+    padding: 10px 8px 18px;
+  }
+
+  #touch-controls {
+    display: grid;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 701px) {
+  body { justify-content: flex-start; }
+  #game { width: min(460px, calc(100vw - 32px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

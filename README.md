@@ -1,49 +1,62 @@
 # Pac-Man
 
-Recriação do clássico Pac-Man em JavaScript puro (HTML5 Canvas), sem dependências externas.
+Recriação do clássico Pac-Man em JavaScript puro com HTML5 Canvas, sem dependências externas.
 
-## Como jogar
+## Tecnologias
+- HTML5
+- CSS3
+- JavaScript
+- Canvas 2D
 
-Abra o arquivo `index.html` em qualquer navegador moderno (Chrome, Firefox, Edge, etc.).
+## Como executar
+1. Clone ou baixe este repositório.
+2. Abra o arquivo `index.html` em um navegador moderno.
 
-**Controles:**
-- Setas `↑ ↓ ← →` ou `W A S D` para mover o Pac-Man
-- `Espaço` para pausar/retomar
-- `Enter` para reiniciar após fim de jogo ou fase completa
+Não é necessário instalar dependências nem iniciar um servidor local.
+
+## Controles
+- **Setas ou WASD:** movimentar o Pac-Man.
+- **Espaço:** pausar ou continuar.
+- **Botões na tela:** movimentar e pausar em celulares e tablets.
+- **Enter:** iniciar uma nova partida após Game Over ou avançar para a próxima fase após vencer.
 
 ## Recursos
+- Labirinto com pílulas e superpílulas.
+- Quatro fantasmas com alvos e comportamentos distintos.
+- Alternância entre modos de perseguição e dispersão.
+- Modo assustado com tempo limitado.
+- Túnel lateral, colisões, vidas e pontuação.
+- Progressão de fases com restauração das pílulas.
+- Interface adaptável para telas menores.
+- Mensagens de estado acessíveis com região `aria-live`.
 
-- Labirinto clássico com pílulas e super pílulas
-- 4 fantasmas com comportamentos distintos:
-  - **Blinky** — persegue diretamente o Pac-Man
-  - **Pinky** — mira 4 tiles à frente do Pac-Man (emboscada)
-  - **Inky** — usa vetor entre a frente do Pac-Man e o Blinky
-  - **Clyde** — persegue apenas se estiver longe
-- Modos de comportamento: dispersar e perseguir (com cronograma), assustado e "comido" (voltando à casa)
-- Túnel lateral com teletransporte (wrap)
-- Movimento em trilhas (alinhado ao grid de tiles)
-- Barra de tempo do modo assustado
-- Sistema de vidas, pontuação e fases
-- HUD com pontuação e vidas
-
-## Como funciona
-
-O labirinto é dividido em tiles (células de 20px). Cada personagem se move a partir de uma posição base (`tileX`/`tileY`) mais um "progresso" (0 a 1) até o próximo tile, o que garante que todos permaneçam nas trilhas.
-
-## Estrutura de arquivos
-
-```
+## Estrutura
+```text
 .
-├── index.html   # Estrutura da página (HUD, canvas, mensagem)
-├── style.css    # Estilos do layout
-└── game.js      # Lógica e desenho do jogo (todo comentado)
+├── index.html # Estrutura, HUD, Canvas e controles por toque
+├── style.css  # Layout responsivo e apresentação
+└── game.js    # Simulação, regras, IA, entrada e renderização
 ```
+
+## Arquitetura
+O tabuleiro é organizado em tiles. As entidades mantêm coordenadas de grade e progresso de movimento para permanecer alinhadas aos corredores. O desenho é realizado no Canvas 2D e atualizado pelo ciclo de animação do navegador.
+
+O mapa original é preservado como referência para que cada nova fase restaure corretamente as pílulas. A pontuação e as vidas são mantidas ao avançar de fase.
 
 ## Personalização
+- O mapa e seus códigos estão definidos em `game.js`.
+- Os alvos e comportamentos dos fantasmas estão centralizados nas funções de IA.
+- As cores, dimensões visuais e pontos de quebra responsivos ficam em `style.css`.
 
-- **Mapa**: a grade `MAP` em `game.js` usa códigos `1`=parede, `2`=pílula, `3`=super pílula, `4`=vazio, `5`=porta da casa dos fantasmas.
-- **AI dos fantasmas**: a função `ghostTarget(g)` em `game.js` centraliza os alvos de cada fantasma.
+## Verificações
+Ainda não existe suíte automatizada no projeto. Antes de publicar, valide manualmente:
+1. Movimento pelas setas, WASD e controles por toque.
+2. Bloqueio de paredes, túneis e colisões com fantasmas.
+3. Coleta de pílulas e superpílulas e atualização da pontuação.
+4. Pausa e retomada pelo teclado e pelo botão.
+5. Perda de vida, Game Over e reinício.
+6. Vitória, avanço de fase e restauração das pílulas.
+7. Exibição em telas estreitas e navegação por foco do teclado.
 
-## Verificação
-
-Não há testes automatizados; basta abrir `index.html` no navegador.
+## Histórico de modernização
+As melhorias são desenvolvidas na branch `portfolio/improvements-2026-12`. A branch `main` é preservada até autorização explícita para integração.
