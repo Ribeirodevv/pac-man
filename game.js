@@ -72,6 +72,9 @@ const MAP = [
   [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
 ];
 
+// Cópia imutável do mapa original para restaurar pílulas a cada fase.
+const INITIAL_MAP = MAP.map(row => row.slice());
+
 // Constantes dos tipos de célula do mapa
 const WALL = 1;
 const DOT = 2;
@@ -165,19 +168,26 @@ function createGhost(def) {
 // ------------------------------------------------------------------
 // REINICIA O JOGO (pontuação, vidas, posições)
 // ------------------------------------------------------------------
-function reset() {
+function reset(isNewGame = true) {
+  // Restaura todas as células, inclusive as pílulas consumidas na fase anterior.
+  MAP.forEach((row, index) => {
+    row.splice(0, row.length, ...INITIAL_MAP[index]);
+  });
+
+  if (isNewGame) {
+    score = 0;
+    lives = 3;
+    level = 1;
+  }
+
   pacman = createPacman();
   ghosts = GHOST_DEFS.map(createGhost);
-  score = 0;
-  scoreEl.textContent = '0';
-  lives = 3;
-  level = 1;
   state = 'playing';
   pause = false;
   pendingDir = null;
   frightenedTimer = 0;
   modeTimer = 0;
-  pelletCount = 0;
+  pelletCount = countPellets();
 
   // Blinky começa já na trilha (disperse), os demais esperam na casa
   ghosts[0].mode = 'scatter';
@@ -520,8 +530,11 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();                 // barra de espaço pausa
     if (state === 'playing') pause = !pause;
   } else if (e.key === 'Enter') {       // Enter reinicia após fim de jogo
-    if (state === 'gameover' || state === 'win') {
+    if (state === 'gameover') {
       reset();
+    } else if (state === 'win') {
+      // Avança a fase sem apagar a pontuação nem restaurar as vidas.
+      reset(false);
     }
   }
 });
@@ -845,13 +858,16 @@ function gameLoop() {
 
 // Conta quantas pílulas existem no mapa (para saber quando a fase acaba)
 function countPellets() {
-  for (let y = 0; y < ROWS; y++)
-    for (let x = 0; x < COLS; x++)
-      if (MAP[y][x] === DOT || MAP[y][x] === PELLET) pelletCount++;
+  let remaining = 0;
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      if (MAP[y][x] === DOT || MAP[y][x] === PELLET) remaining++;
+    }
+  }
+  return remaining;
 }
 
 // Inicia o jogo
-reset();             // cria Pac-Man, fantasmas e reseta pontuação
-countPellets();      // conta as pílulas
+reset();             // cria Pac-Man, fantasmas e prepara as pílulas da fase
 initModeSchedule();  // inicia o cronograma dispersar/perseguir
 gameLoop();          // começa o loop do jogo
