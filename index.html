@@ -29,7 +29,18 @@
   <canvas id="game" width="560" height="620"></canvas>
 
   <!-- Mensagem de ajuda / status do jogo -->
-  <div id="msg">Use as setas ou WASD para mover. Pressione Espaço para pausar.</div>
+  <div id="msg" role="status" aria-live="polite">Use as setas ou WASD para mover. Pressione Espaço para pausar.</div>
+
+  <!-- Controles por toque para celulares e tablets -->
+  <nav id="touch-controls" aria-label="Controles do jogo">
+    <button type="button" data-dir="up" aria-label="Mover para cima">▲</button>
+    <div class="horizontal-controls">
+      <button type="button" data-dir="left" aria-label="Mover para esquerda">◀</button>
+      <button type="button" data-dir="down" aria-label="Mover para baixo">▼</button>
+      <button type="button" data-dir="right" aria-label="Mover para direita">▶</button>
+    </div>
+    <button type="button" id="pause-button" aria-pressed="false">Pausar</button>
+  </nav>
 
   <!-- Carrega o código do jogo (deve vir por último para os elementos acima já existirem) -->
   <script src="game.js"></script>
