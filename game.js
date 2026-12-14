@@ -17,6 +17,7 @@ const ctx = canvas.getContext('2d');                       // contexto de desenh
 const scoreEl = document.getElementById('score');          // elemento de pontuação
 const livesEl = document.getElementById('lives');          // elemento de vidas
 const msgEl = document.getElementById('msg');              // elemento de mensagens
+const pauseButton = document.getElementById('pause-button'); // controle de pausa por toque
 
 // ------------------------------------------------------------------
 // CONSTANTES DO LABIRINTO
@@ -184,6 +185,7 @@ function reset(isNewGame = true) {
   ghosts = GHOST_DEFS.map(createGhost);
   state = 'playing';
   pause = false;
+  syncPauseButton();
   pendingDir = null;
   frightenedTimer = 0;
   modeTimer = 0;
@@ -528,7 +530,10 @@ document.addEventListener('keydown', (e) => {
     }
   } else if (e.key === ' ') {
     e.preventDefault();                 // barra de espaço pausa
-    if (state === 'playing') pause = !pause;
+    if (state === 'playing') {
+      pause = !pause;
+      syncPauseButton();
+    }
   } else if (e.key === 'Enter') {       // Enter reinicia após fim de jogo
     if (state === 'gameover') {
       reset();
@@ -538,6 +543,29 @@ document.addEventListener('keydown', (e) => {
     }
   }
 });
+
+// Sincroniza o botão visual com o estado interno da pausa.
+function syncPauseButton() {
+  if (!pauseButton) return;
+  pauseButton.textContent = pause ? 'Continuar' : 'Pausar';
+  pauseButton.setAttribute('aria-pressed', String(pause));
+}
+
+// Controles por toque: os botões apenas registram a próxima direção.
+document.querySelectorAll('[data-dir]').forEach(button => {
+  button.addEventListener('click', () => {
+    if (state === 'playing') pendingDir = button.dataset.dir;
+  });
+});
+
+if (pauseButton) {
+  pauseButton.addEventListener('click', () => {
+    if (state === 'playing') {
+      pause = !pause;
+      syncPauseButton();
+    }
+  });
+}
 
 // ------------------------------------------------------------------
 // COLISÕES E COLETA
